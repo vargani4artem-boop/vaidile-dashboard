@@ -1,0 +1,1070 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Personal Finance Dashboard · Vaidilė Financial Clarity</title>
+<meta name="description" content="Interactive Personal Finance Dashboard by Vaidilė: zero-based monthly budget, cashflow charts, savings cushion goals, debt payoff tracker, net worth, and Excel/CSV export." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#fbfaf5;
+  --paper:#ffffff;
+  --soft:#f2f7f4;
+  --ink:#14372f;
+  --muted:#4b6961;
+  --line:#dae7e0;
+  --green:#11644f;
+  --green-hover:#0a4d3c;
+  --sage:#5ca68e;
+  --ocean:#4a869b;
+  --gold:#d5a755;
+  --coral:#c4604d;
+  --coral-bg:#fff1ed;
+  --mint:#e4f3ea;
+  --amber-bg:#fff5e2;
+  --serif:"Cormorant Garamond",Georgia,serif;
+  --sans:"DM Sans",system-ui,-apple-system,sans-serif;
+  --radius:22px;
+  --shadow:0 10px 30px rgba(20,55,47,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{border:0}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:var(--serif);font-weight:700;letter-spacing:-.025em;line-height:1.05}
+h1{font-size:clamp(30px,4vw,44px)}
+h2{font-size:clamp(22px,2.4vw,28px)}
+h3{font-size:16.5px;font-weight:750;letter-spacing:-.02em}
+p,small{color:var(--muted)}
+small{font-size:12.5px}
+a{color:inherit;text-decoration:none}
+
+.wrap{width:min(100% - 32px, 1200px);margin:auto}
+
+/* Sticky App Header */
+.top{position:sticky;top:0;z-index:30;background:rgba(251,250,245,.95);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.head-row{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{width:38px;height:38px;border-radius:12px;background:var(--green);color:#fff;display:grid;place-items:center;font-family:var(--serif);font-size:23px;font-weight:700;flex:none}
+.brand strong{display:block;font-size:15.5px;font-weight:800;line-height:1.15}
+.brand small{display:block;font-size:11.8px;color:var(--muted)}
+
+.head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.month-pill{
+  border:1px solid var(--line);border-radius:11px;background:#fff;padding:6px 11px;font-size:12.8px;font-weight:700;color:var(--ink);
+}
+@media(max-width:520px){
+  .head-row{gap:8px}
+  .brand strong{font-size:13.8px}
+  .brand small{font-size:11px}
+  .head-actions{flex-wrap:nowrap;gap:6px}
+  .month-pill{padding:5px 7px;font-size:11.6px;max-width:118px}
+  .lang button{padding:0 7px;font-size:11px;min-height:29px}
+}
+.lang{display:flex;padding:2.5px;border:1px solid var(--line);border-radius:11px;background:#eef4f0}
+.lang button{background:none;min-height:32px;padding:0 9px;border-radius:8px;font-size:11.5px;font-weight:800;color:var(--muted)}
+.lang .on{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(20,55,47,.08)}
+
+/* 6-Tab Navigation Strip */
+.tabs-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;scrollbar-width:none}
+.tabs-wrap::-webkit-scrollbar{display:none}
+.tabs{display:inline-flex;min-width:100%;gap:5px;background:#edf3ef;padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tabs button{
+  flex:1 0 auto;background:none;border-radius:10px;padding:8px 13px;font-size:13px;font-weight:700;
+  color:var(--muted);white-space:nowrap;transition:all .16s ease;
+}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{background:#fff;color:var(--green);box-shadow:0 2px 8px rgba(20,55,47,.09)}
+
+main{padding:22px 0 56px}
+.stack{display:grid;gap:18px}
+.grid{display:grid;gap:14px}
+
+/* Cards & Banners */
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);min-width:0}
+.card.soft{background:linear-gradient(135deg,#f3faf6,#ffffff);border-color:#cce3d7}
+.card.warm{background:linear-gradient(135deg,#fffaf0,#ffffff);border-color:#ebdbb8}
+.card.alert{background:var(--coral-bg);border-color:#ecc6bd}
+
+.hero-strip{
+  background:linear-gradient(122deg,#ebf7f1 0%,#f7fbf8 55%,#fdf4e1 100%);
+  border:1px solid #d2e6dc;border-radius:26px;padding:22px 24px;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+}
+.kicker{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.11em;color:var(--green);margin-bottom:5px;display:block}
+.hero-right{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Buttons */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:8px 15px;border-radius:12px;font-size:13.2px;font-weight:750;
+  background:var(--green);color:#fff;transition:all .16s ease;white-space:nowrap;
+}
+.btn:hover{background:var(--green-hover)}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid #bdd2c9}
+.btn.alt:hover{background:var(--mint)}
+.btn.sm{min-height:35px;padding:5px 11px;font-size:12.3px;border-radius:10px}
+.btn.danger{background:#fff0ec;color:var(--coral);border:1px solid #ecc4ba}
+.btn.danger:hover{background:#fae0d9}
+
+/* KPI Grid */
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:var(--shadow);display:grid;gap:4px}
+.kpi-card small{font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.kpi-val{font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.04em;color:var(--ink);line-height:1.15}
+.kpi-card.good .kpi-val{color:var(--green)}
+.kpi-card.ocean .kpi-val{color:var(--ocean)}
+.kpi-sub{font-size:12.4px;color:var(--muted);font-weight:600}
+
+.tag{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:750;background:var(--mint);color:var(--green);width:fit-content;white-space:nowrap}
+.tag.gold{background:var(--amber-bg);color:#855b1b}
+.tag.coral{background:var(--coral-bg);color:var(--coral)}
+.tag.ocean{background:#e6f2f6;color:#275f73}
+
+/* Charts & Legends */
+.chart-box{display:grid;gap:14px}
+.donut-layout{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:center}
+@media(max-width:540px){.donut-layout{grid-template-columns:1fr;justify-items:center}}
+.legend{display:grid;gap:8px;width:100%}
+.leg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px}
+.leg-left{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+
+/* 3-Bucket Bar */
+.bucket-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:3px;margin:10px 0}
+.bucket-bar span{height:100%;transition:flex .35s ease}
+
+/* Quick Add Bar & Forms */
+.quick-add{display:grid;grid-template-columns:1.4fr 1fr 1fr .8fr auto;gap:8px;align-items:end}
+@media(max-width:820px){.quick-add{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.quick-add{grid-template-columns:1fr}}
+.field{display:grid;gap:4px;font-size:12.2px;font-weight:700;color:var(--muted)}
+.inp{
+  width:100%;min-height:40px;padding:8px 11px;border-radius:10px;
+  border:1px solid #c3d5cd;background:#fff;color:var(--ink);font-size:13.8px;
+}
+.inp:focus{outline:2px solid var(--green);outline-offset:1px}
+textarea.inp{min-height:78px;resize:vertical}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.8px;min-width:520px}
+th,td{padding:10px 10px;border-bottom:1px solid #ebf2ee;text-align:left;vertical-align:middle}
+th{font-size:11.8px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.num-col{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.plan-inp{width:96px;min-height:34px;padding:4px 8px;text-align:right;font-weight:700;border-radius:8px;border:1px solid #bfd3ca;background:#fafdfb}
+
+.prog-track{height:8px;border-radius:999px;background:#e4eee8;overflow:hidden;min-width:85px}
+.prog-fill{height:100%;border-radius:inherit;background:var(--green);transition:width .35s ease}
+.prog-fill.over{background:var(--coral)}
+.prog-fill.gold{background:var(--gold)}
+.prog-fill.ocean{background:var(--ocean)}
+
+/* Goals & Debt Cards */
+.goal-card{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff;display:grid;gap:10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.inline-add{display:flex;gap:6px;align-items:center}
+.inline-add .inp{width:110px;min-height:35px;padding:5px 9px}
+
+/* Health Score Ring */
+.score-box{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+
+.foot{
+  margin-top:16px;padding-top:16px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:12.5px;color:var(--muted);
+}
+.foot a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
+
+@media(min-width:760px){
+  .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .cols-2{grid-template-columns:1fr 1fr;align-items:stretch}
+  .cols-wide{grid-template-columns:1.15fr .85fr;align-items:start}
+  .cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+@media print{
+  .top,.hero-right,.quick-add,.inline-add,.btn,.foot a{display:none!important}
+  body{background:#fff}
+  .card,.kpi-card,.hero-strip{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="head-row">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">V</span>
+        <span>
+          <strong id="bTitle">Personal Finance Dashboard</strong>
+          <small id="bSub">Vaidilė · Financial Clarity</small>
+        </span>
+      </div>
+      <div class="head-actions">
+        <select class="month-pill" id="monthSel" aria-label="Month"></select>
+        <div class="lang" id="langToggle" aria-label="Language"></div>
+      </div>
+    </div>
+    <div class="tabs-wrap">
+      <nav class="tabs" id="navTabs" aria-label="Dashboard Sections"></nav>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="app"></main>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const MONTHS = {
+  en: ['December 2026', 'November 2026', 'October 2026'],
+  ru: ['Декабрь 2026', 'Ноябрь 2026', 'Октябрь 2026']
+};
+
+const CATS = [
+  { id: 'housing', group: 'essentials', color: '#11644f', en: 'Housing & Bills', ru: 'Жильё и счета' },
+  { id: 'groceries', group: 'essentials', color: '#2b7d67', en: 'Groceries & Food', ru: 'Продукты и еда' },
+  { id: 'transport', group: 'essentials', color: '#4c9680', en: 'Transport & Auto', ru: 'Транспорт и авто' },
+  { id: 'dining', group: 'lifestyle', color: '#d5a755', en: 'Dining, Coffee & Fun', ru: 'Кафе, кофе и отдых' },
+  { id: 'subs', group: 'lifestyle', color: '#e2bd79', en: 'Subscriptions & Shopping', ru: 'Подписки и покупки' },
+  { id: 'cushion', group: 'savings', color: '#4a869b', en: 'Safety Cushion & Savings', ru: 'Подушка и сбережения' },
+  { id: 'debt', group: 'debt', color: '#c4604d', en: 'Debt Paydown', ru: 'Погашение долгов' },
+  { id: 'income', group: 'income', color: '#11644f', en: 'Income / Salary / Business', ru: 'Доход / Зарплата / Бизнес' }
+];
+
+const TEXT = {
+  en: {
+    bTitle: 'Personal Finance Dashboard',
+    bSub: 'Vaidilė · Financial Clarity',
+    tabs: ['Overview', 'Monthly Budget', 'Transactions', 'Savings & Debt', 'Net Worth', 'Monthly Review'],
+    heroKick: 'Your 360° Financial Command Center',
+    heroH: 'Take your financial power back.',
+    heroSub: 'Every dollar assigned, live charts that update the instant you log a transaction, and a clear roadmap toward your 6-figure savings goals.',
+    btnCsv: 'Export Excel / CSV',
+    btnPrint: 'Print / PDF',
+    btnReset: 'Reset Demo Data',
+    kpi: ['Monthly Income', 'Total Outflows', 'Saved & Cushion', 'Total Net Worth'],
+    kpiSub: {
+      inc: 'All active sources',
+      exp: (p) => `${p}% of income`,
+      sav: (p) => `${p}% savings rate`,
+      nw: (a, l) => `Assets ${a} · Debt ${l}`
+    },
+    donutH: 'Cashflow Breakdown',
+    donutSub: 'Live split across essentials, lifestyle, savings & debt',
+    groups: { essentials: 'Essentials', lifestyle: 'Lifestyle & Wants', savings: 'Safety Cushion & Savings', debt: 'Debt Paydown' },
+    bucketShort: { essentials: 'Essentials', lifestyle: 'Lifestyle', savings: 'Savings', debt: 'Debt' },
+    trendH: '6-Month Income vs Spending Trend',
+    trendSub: 'Track rising income while keeping lifestyle outflows lean',
+    legendTrend: ['Income', 'Spending'],
+    bucketsH: 'Vaidilė’s 3-Bucket Health Check',
+    buckets: ['Essentials (Target ≤55%)', 'Safety Cushion & Debt (Target ≥25%)', 'Lifestyle & Growth (Target ≤20%)'],
+    quickH: 'Quick Log — Watch Every Chart Update Live',
+    fDesc: 'Description', fDescPh: 'e.g. Coffee & lunch, Client invoice...',
+    fCat: 'Category', fType: 'Type', fAmt: 'Amount ($)',
+    tExp: 'Expense', tInc: 'Income', fAdd: '+ Add Entry',
+
+    budH: 'Zero-Based Monthly Budget (Planned vs Actual)',
+    budSub: 'Edit any Planned number below — Remaining and progress bars recalculate immediately.',
+    unassigned: (n) => n >= 0 ? `Unassigned to Budget: ${n === 0 ? '$0 (Perfect Zero-Based!)' : '$' + n.toLocaleString('en-US')}` : `Over-allocated by $${Math.abs(n).toLocaleString('en-US')}`,
+    budCols: ['Category', 'Bucket', 'Planned ($)', 'Actual ($)', 'Remaining', 'Progress'],
+    barChartH: 'Planned vs Actual by Category',
+
+    txH: 'Income & Expense Log',
+    txSub: 'Filter, search, add, or remove entries — syncs automatically with Overview and Budget.',
+    fltAll: 'All types', fltInc: 'Income only', fltExp: 'Expenses only',
+    fltAllCat: 'All categories', searchPh: 'Search description...',
+    txCols: ['Date', 'Description', 'Category', 'Amount', ''],
+
+    savH: 'Savings & 6-Figure Goals',
+    savSub: 'Log any contribution below to watch your goals and Net Worth climb in real time.',
+    debtH: 'Debt Payoff Tracker',
+    debtSub: 'Track balances, interest rates, and log extra payments to watch debt shrink.',
+    contribBtn: '+ Save', payBtn: '+ Pay',
+    goalMeta: (cur, tgt, pct) => `${cur} of ${tgt} (${pct}%)`,
+    debtMeta: (rem, orig, apr) => `Remaining ${rem} of ${orig} · ${apr}% APR`,
+
+    nwH: 'Net Worth Snapshot',
+    nwSub: 'Update any asset or liability balance below — your total Net Worth recalculates live.',
+    assetsH: 'Assets (What You Own)',
+    liabH: 'Liabilities (What You Owe)',
+    totalAssets: 'Total Assets', totalLiab: 'Total Liabilities',
+
+    revH: 'Monthly Financial Health & Coaching Review',
+    revSub: 'Your automated clarity score plus space for your monthly money date reflection.',
+    scoreLbl: 'Clarity Score',
+    scoreNote: (r) => r >= 25 ? 'Strong momentum — you are saving over 25% of income and staying intentional.' : 'Good visibility — aim to trim 1–2 small leaks to push your savings rate above 25%.',
+    refQ: [
+      '1. Biggest financial win this month:',
+      '2. Hidden leak or impulse habit I caught & cut:',
+      '3. My #1 money priority for next month:'
+    ],
+    saveRefBtn: 'Save Monthly Reflection',
+    savedBadge: '✓ Saved',
+    disc: 'Educational personal cashflow organization tool by Vaidilė. Does not constitute licensed investment, tax, or legal advice.',
+    backSite: '← Vaidilė Website',
+    toPortal: 'Client Portal →'
+  },
+
+  ru: {
+    bTitle: 'Personal Finance Dashboard',
+    bSub: 'Вайдиле · Финансовый порядок',
+    tabs: ['Обзор', 'Бюджет месяца', 'Операции', 'Цели и долги', 'Капитал', 'Итог месяца'],
+    heroKick: 'Ваш центр управления личными финансами 360°',
+    heroH: 'Верните полный контроль над своими деньгами.',
+    heroSub: 'Каждый доллар на своём месте: живые графики обновляются в секунду после ввода траты и ведут вас к финансовой подушке и крупным целям.',
+    btnCsv: 'Скачать Excel / CSV',
+    btnPrint: 'Печать / PDF',
+    btnReset: 'Сбросить демо',
+    kpi: ['Доход за месяц', 'Всего расходов', 'Отложено / Подушка', 'Чистый капитал'],
+    kpiSub: {
+      inc: 'Все источники дохода',
+      exp: (p) => `${p}% от дохода`,
+      sav: (p) => `Норма сбережений ${p}%`,
+      nw: (a, l) => `Активы ${a} · Долги ${l}`
+    },
+    donutH: 'Структура денежного потока',
+    donutSub: 'Живое распределение: база, стиль жизни, подушка и долги',
+    groups: { essentials: 'Обязательное', lifestyle: 'Стиль жизни и покупки', savings: 'Подушка и сбережения', debt: 'Погашение долгов' },
+    bucketShort: { essentials: 'База', lifestyle: 'Стиль жизни', savings: 'Подушка', debt: 'Долги' },
+    trendH: 'Динамика за 6 месяцев',
+    trendSub: 'Доходы и траты: как растёт ваша финансовая подушка',
+    legendTrend: ['Доход', 'Траты'],
+    bucketsH: 'Проверка правила 3 корзин Вайдиле',
+    buckets: ['Обязательное (ориентир ≤55%)', 'Подушка и долги (ориентир ≥25%)', 'Стиль жизни и рост (ориентир ≤20%)'],
+    quickH: 'Быстрый ввод — посмотрите, как все графики пересчитаются сразу',
+    fDesc: 'Описание', fDescPh: 'Напр.: Кофе и обед, Оплата клиента...',
+    fCat: 'Категория', fType: 'Тип', fAmt: 'Сумма ($)',
+    tExp: 'Расход', tInc: 'Доход', fAdd: '+ Добавить',
+
+    budH: 'Месячный бюджет (План vs Факт)',
+    budSub: 'Поменяйте любую цифру в колонке «План» — остаток и шкалы пересчитаются мгновенно.',
+    unassigned: (n) => n >= 0 ? `Не распределено: ${n === 0 ? '$0 (идеальный баланс!)' : '$' + n.toLocaleString('ru-RU')}` : `Перерасход плана на $${Math.abs(n).toLocaleString('ru-RU')}`,
+    budCols: ['Категория', 'Корзина', 'План ($)', 'Факт ($)', 'Остаток', 'Прогресс'],
+    barChartH: 'План и факт по категориям',
+
+    txH: 'Журнал доходов и расходов',
+    txSub: 'Фильтруйте, добавляйте или удаляйте операции — всё сразу синхронизируется с обзором и бюджетом.',
+    fltAll: 'Все типы', fltInc: 'Только доходы', fltExp: 'Только расходы',
+    fltAllCat: 'Все категории', searchPh: 'Поиск по описанию...',
+    txCols: ['Дата', 'Описание', 'Категория', 'Сумма', ''],
+
+    savH: 'Цели накоплений и финансовая подушка',
+    savSub: 'Добавьте любое пополнение — прогресс цели и ваш капитал вырастут в реальном времени.',
+    debtH: 'Трекер закрытия долгов',
+    debtSub: 'Контроль остатков и ставок — отмечайте платежи и наблюдайте, как тает долг.',
+    contribBtn: '+ Пополнить', payBtn: '+ Внести',
+    goalMeta: (cur, tgt, pct) => `${cur} из ${tgt} (${pct}%)`,
+    debtMeta: (rem, orig, apr) => `Остаток ${rem} из ${orig} · ставка ${apr}%`,
+
+    nwH: 'Чистый капитал (Net Worth)',
+    nwSub: 'Редактируйте любой счёт или обязательство — итоговый капитал пересчитается автоматически.',
+    assetsH: 'Активы (что у вас есть)',
+    liabH: 'Обязательства (долги и кредиты)',
+    totalAssets: 'Всего активов', totalLiab: 'Всего обязательств',
+
+    revH: 'Индекс финансового порядка и итоги месяца',
+    revSub: 'Автоматическая оценка месяца и короткие выводы для ежемесячной финансовой сверки.',
+    scoreLbl: 'Индекс порядка',
+    scoreNote: (r) => r >= 25 ? 'Отличный темп — вы откладываете более 25% дохода и уверенно управляете потоками.' : 'Хорошая видимость — сократите 1–2 мелкие утечки, чтобы поднять норму сбережений выше 25%.',
+    refQ: [
+      '1. Главная финансовая победа этого месяца:',
+      '2. Скрытая утечка или привычка, которую удалось закрыть:',
+      '3. Мой фокус №1 по деньгам на следующий месяц:'
+    ],
+    saveRefBtn: 'Сохранить итоги месяца',
+    savedBadge: '✓ Сохранено',
+    disc: 'Образовательный инструмент организации личных денежных потоков от Вайдиле. Не является лицензируемой инвестиционной, налоговой или юридической консультацией.',
+    backSite: '← Сайт Вайдиле',
+    toPortal: 'Портал клиента →'
+  }
+};
+
+function defaultState() {
+  return {
+    tab: 0,
+    monthIdx: 0,
+    planned: {
+      housing: 2250,
+      groceries: 680,
+      transport: 420,
+      dining: 450,
+      subs: 250,
+      cushion: 1750,
+      debt: 700
+    },
+    txs: [
+      { id: 't1', date: '2026-12-01', descEn: 'Primary Salary / Consulting', descRu: 'Основной доход / Консалтинг', cat: 'income', type: 'income', amt: 5200 },
+      { id: 't2', date: '2026-12-05', descEn: 'Advisory Retainer / Side Income', descRu: 'Сопровождение / Доп. проект', cat: 'income', type: 'income', amt: 1650 },
+      { id: 't3', date: '2026-12-02', descEn: 'Rent & Utilities', descRu: 'Аренда жилья и коммунальные', cat: 'housing', type: 'expense', amt: 2250 },
+      { id: 't4', date: '2026-12-03', descEn: 'Whole Foods & Weekly Groceries', descRu: 'Супермаркет и продукты на неделю', cat: 'groceries', type: 'expense', amt: 410 },
+      { id: 't5', date: '2026-12-04', descEn: 'Fuel, Auto Insurance & Parking', descRu: 'Бензин, страховка авто и парковка', cat: 'transport', type: 'expense', amt: 365 },
+      { id: 't6', date: '2026-12-05', descEn: 'Coffee Shops & Weekend Dining', descRu: 'Кофейни и ужин на выходных', cat: 'dining', type: 'expense', amt: 295 },
+      { id: 't7', date: '2026-12-06', descEn: 'Streaming, Apps & Cloud Storage', descRu: 'Подписки, сервисы и облако', cat: 'subs', type: 'expense', amt: 185 },
+      { id: 't8', date: '2026-12-07', descEn: 'Auto-Transfer → Safety Cushion', descRu: 'Автоперевод → Финансовая подушка', cat: 'cushion', type: 'expense', amt: 1750 },
+      { id: 't9', date: '2026-12-07', descEn: 'Credit Card Extra Principal Payment', descRu: 'Досрочный платёж по кредитной карте', cat: 'debt', type: 'expense', amt: 650 },
+      { id: 't10', date: '2026-12-08', descEn: 'Midweek Market & Fresh Produce', descRu: 'Фермерский рынок и свежие продукты', cat: 'groceries', type: 'expense', amt: 195 }
+    ],
+    goals: [
+      { id: 'g1', nameEn: '6-Month Emergency Safety Cushion', nameRu: 'Подушка безопасности (6 месяцев)', current: 14200, target: 20000, color: '#11644f' },
+      { id: 'g2', nameEn: '6-Figure Financial Freedom Fund', nameRu: 'Крупная цель сбережений ($100k)', current: 46800, target: 100000, color: '#4a869b' },
+      { id: 'g3', nameEn: 'Family Travel & Recharge Reserve', nameRu: 'Фонд путешествий и отдыха', current: 3150, target: 5000, color: '#d5a755' }
+    ],
+    debts: [
+      { id: 'd1', nameEn: 'Visa Rewards Card', nameRu: 'Кредитная карта Visa', remaining: 2450, original: 7500, apr: 19.9 },
+      { id: 'd2', nameEn: 'Auto Loan', nameRu: 'Автокредит', remaining: 9800, original: 18500, apr: 5.4 }
+    ],
+    assets: [
+      { id: 'a1', nameEn: 'Everyday Checking Account', nameRu: 'Текущий расчётный счёт', val: 6400 },
+      { id: 'a2', nameEn: 'High-Yield Safety Cushion', nameRu: 'Накопительный счёт (Подушка)', val: 46800 },
+      { id: 'a3', nameEn: 'Business Reserve & Equipment', nameRu: 'Резерв бизнеса и активы', val: 24500 },
+      { id: 'a4', nameEn: 'Property / Home Equity', nameRu: 'Недвижимость / Капитал жилья', val: 68000 }
+    ],
+    reflection: null,
+    refDefaults: {
+      en: [
+        'Automated $1,750 straight into Safety Cushion on payday and cut $85/mo in forgotten apps.',
+        'Impulse takeout orders during busy weekday evenings (~$140/mo).',
+        'Pay off the remaining Visa card balance and keep groceries under $650.'
+      ],
+      ru: [
+        'Настроил(а) автоперевод $1,750 в финансовую подушку в день дохода и отключил(а) забытые подписки на $85/мес.',
+        'Импульсивные заказы доставки еды по вечерам в будни (~$140/мес).',
+        'Полностью закрыть остаток по карте Visa и удержать продукты в пределах $650.'
+      ]
+    },
+    refSaved: false,
+    fltType: 'all',
+    fltCat: 'all',
+    fltQ: ''
+  };
+}
+
+const urlLang = new URLSearchParams(location.search).get('lang');
+let lang = urlLang === 'ru' ? 'ru' : 'en';
+let st = defaultState();
+
+function load() {
+  try {
+    const raw = localStorage.getItem('vaidile_pfd_v1');
+    if (raw) st = { ...defaultState(), ...JSON.parse(raw) };
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem('vaidile_pfd_v1', JSON.stringify(st)); } catch (e) {}
+}
+
+const L = () => TEXT[lang];
+const fmt = (n) => new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+const catName = (id) => { const c = CATS.find(x => x.id === id); return c ? c[lang] : id; };
+const txDesc = (x) => x.desc || (lang === 'ru' ? x.descRu : x.descEn) || '';
+const getRefVal = (i) => (Array.isArray(st.reflection) && st.reflection[i] !== undefined) ? st.reflection[i] : (st.refDefaults[lang][i] || '');
+const catObj = (id) => CATS.find(x => x.id === id) || CATS[0];
+
+function computeMetrics() {
+  const income = st.txs.filter(x => x.type === 'income').reduce((a, b) => a + b.amt, 0);
+  const byCat = {};
+  CATS.forEach(c => byCat[c.id] = 0);
+  st.txs.filter(x => x.type === 'expense').forEach(x => { byCat[x.cat] = (byCat[x.cat] || 0) + x.amt; });
+
+  const essentials = (byCat.housing || 0) + (byCat.groceries || 0) + (byCat.transport || 0);
+  const lifestyle = (byCat.dining || 0) + (byCat.subs || 0);
+  const cushion = byCat.cushion || 0;
+  const debt = byCat.debt || 0;
+  const totalOut = essentials + lifestyle + cushion + debt;
+  const unspentCash = Math.max(0, income - totalOut);
+  const totalSaved = cushion + unspentCash;
+  const savingsRate = income > 0 ? Math.round((totalSaved / income) * 100) : 0;
+  const spendPct = income > 0 ? Math.round(((essentials + lifestyle) / income) * 100) : 0;
+
+  const totalAssets = st.assets.reduce((a, b) => a + (Number(b.val) || 0), 0);
+  const totalDebt = st.debts.reduce((a, b) => a + (Number(b.remaining) || 0), 0);
+  const netWorth = totalAssets - totalDebt;
+
+  const totalPlanned = Object.values(st.planned).reduce((a, b) => a + (Number(b) || 0), 0);
+  const unassigned = income - totalPlanned;
+
+  return { income, byCat, essentials, lifestyle, cushion, debt, totalOut, totalSaved, savingsRate, spendPct, totalAssets, totalDebt, netWorth, totalPlanned, unassigned };
+}
+
+/* ==================== PURE SVG CHART BUILDERS ==================== */
+function buildDonutSVG(slices, centerTop, centerBottom) {
+  const total = slices.reduce((a, b) => a + b.val, 0) || 1;
+  const r = 64, cx = 86, cy = 86, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = slices.filter(s => s.val > 0).map(s => {
+    const len = (s.val / total) * circ;
+    const el = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="22" stroke-dasharray="${Math.max(1, len - 2)} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+    offset += len;
+    return el;
+  }).join('');
+  return `
+    <svg viewBox="0 0 172 172" width="172" height="172" role="img" aria-label="Cashflow chart">
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#ebf2ee" stroke-width="22" />
+      ${arcs}
+      <text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="18" font-weight="800" fill="#14372f">${esc(centerTop)}</text>
+      <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4b6961">${esc(centerBottom)}</text>
+    </svg>`;
+}
+
+function buildTrendSVG(m) {
+  const labels = lang === 'ru' ? ['Июл', 'Авг', 'Сен', 'Окт', 'Ноя', 'Дек'] : ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const incPts = [5900, 6100, 6350, 6200, 6500, Math.max(1000, m.income)];
+  const expPts = [4450, 4200, 4100, 3950, 3780, Math.max(500, m.essentials + m.lifestyle)];
+  const maxV = Math.max(...incPts, ...expPts, 7000) * 1.12;
+  const w = 440, h = 185, padL = 42, padR = 14, padT = 16, padB = 26;
+  const xStep = (w - padL - padR) / (labels.length - 1);
+  const yOf = (v) => padT + (h - padT - padB) * (1 - v / maxV);
+
+  const pathOf = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${(padL + i * xStep).toFixed(1)},${yOf(v).toFixed(1)}`).join(' ');
+  const areaOf = (arr) => `${pathOf(arr)} L${(padL + (arr.length - 1) * xStep).toFixed(1)},${(h - padB).toFixed(1)} L${padL},${(h - padB).toFixed(1)} Z`;
+
+  const grid = [0, 0.5, 1].map(fr => {
+    const val = Math.round(maxV * fr / 500) * 500;
+    const y = yOf(val);
+    return `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#e6efe9" stroke-width="1" />
+            <text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="10" fill="#638078">$${(val/1000).toFixed(1)}k</text>`;
+  }).join('');
+
+  const xLabs = labels.map((lb, i) => `<text x="${padL + i * xStep}" y="${h - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="#4b6961">${lb}</text>`).join('');
+  const dots = (arr, col) => arr.map((v, i) => `<circle cx="${padL + i * xStep}" cy="${yOf(v)}" r="4" fill="#fff" stroke="${col}" stroke-width="2.5" />`).join('');
+
+  return `
+    <svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block" role="img" aria-label="6-month trend">
+      <defs>
+        <linearGradient id="gInc" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#11644f" stop-opacity=".22"/><stop offset="100%" stop-color="#11644f" stop-opacity="0"/></linearGradient>
+      </defs>
+      ${grid}
+      <path d="${areaOf(incPts)}" fill="url(#gInc)" />
+      <path d="${pathOf(incPts)}" fill="none" stroke="#11644f" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="${pathOf(expPts)}" fill="none" stroke="#d5a755" stroke-width="2.6" stroke-dasharray="5 4" stroke-linecap="round" />
+      ${dots(incPts, '#11644f')}
+      ${dots(expPts, '#d5a755')}
+      ${xLabs}
+    </svg>`;
+}
+
+function buildBudgetBarsSVG(m) {
+  const cats = CATS.filter(c => c.id !== 'income');
+  const maxVal = Math.max(...cats.map(c => Math.max(st.planned[c.id] || 0, m.byCat[c.id] || 0)), 500);
+  return `
+    <div style="display:grid;gap:11px">
+      ${cats.map(c => {
+        const pl = st.planned[c.id] || 0;
+        const ac = m.byCat[c.id] || 0;
+        const pW = Math.min(100, (pl / maxVal) * 100);
+        const aW = Math.min(100, (ac / maxVal) * 100);
+        const over = ac > pl && c.group !== 'savings' && c.group !== 'debt';
+        return `
+          <div>
+            <div class="row" style="font-size:13px;margin-bottom:4px">
+              <strong>${c[lang]}</strong>
+              <small>${fmt(ac)} / ${fmt(pl)}</small>
+            </div>
+            <div style="display:grid;gap:3px">
+              <div style="height:7px;background:#edf3ef;border-radius:99px;overflow:hidden"><div style="width:${pW}%;height:100%;background:#b8d4c8;border-radius:99px"></div></div>
+              <div style="height:7px;background:#edf3ef;border-radius:99px;overflow:hidden"><div style="width:${aW}%;height:100%;background:${over ? '#c4604d' : c.color};border-radius:99px"></div></div>
+            </div>
+          </div>`;
+      }).join('')}
+      <div class="row" style="font-size:11.8px;color:var(--muted);justify-content:flex-start;gap:14px;margin-top:4px">
+        <span><span class="dot" style="display:inline-block;background:#b8d4c8;margin-right:5px"></span>${lang === 'ru' ? 'План' : 'Planned'}</span>
+        <span><span class="dot" style="display:inline-block;background:#11644f;margin-right:5px"></span>${lang === 'ru' ? 'Факт' : 'Actual'}</span>
+      </div>
+    </div>`;
+}
+
+/* ==================== RENDERING VIEWS ==================== */
+function render() {
+  const d = L();
+  const m = computeMetrics();
+  document.documentElement.lang = lang;
+  $('bTitle').textContent = d.bTitle;
+  $('bSub').textContent = d.bSub;
+
+  $('monthSel').innerHTML = MONTHS[lang].map((mo, i) => `<option value="${i}" ${st.monthIdx === i ? 'selected' : ''}>${mo}</option>`).join('');
+  $('langToggle').innerHTML = ['en', 'ru'].map(c => `<button class="${lang === c ? 'on' : ''}" data-act="lang:${c}">${c.toUpperCase()}</button>`).join('');
+  $('navTabs').innerHTML = d.tabs.map((lb, i) => `<button class="${st.tab === i ? 'on' : ''}" data-act="tab:${i}">${lb}</button>`).join('');
+
+  const views = [renderOverview, renderBudget, renderTransactions, renderGoalsDebt, renderNetWorth, renderReview];
+  $('app').innerHTML = `
+    <div class="stack">
+      ${views[st.tab](d, m)}
+      <footer class="foot">
+        <span>${d.disc}</span>
+        <div style="display:flex;gap:14px">
+          <a href="https://vargani4artem-boop.github.io/vaidile-finance/?lang=${lang}">${d.backSite}</a>
+          <a href="https://vargani4artem-boop.github.io/vaidile-portal/?lang=${lang}">${d.toPortal}</a>
+        </div>
+      </footer>
+    </div>`;
+}
+
+function renderOverview(d, m) {
+  const slices = [
+    { label: d.groups.essentials, val: m.essentials, color: '#11644f' },
+    { label: d.groups.savings, val: m.cushion, color: '#4a869b' },
+    { label: d.groups.lifestyle, val: m.lifestyle, color: '#d5a755' },
+    { label: d.groups.debt, val: m.debt, color: '#c4604d' }
+  ];
+  const totS = slices.reduce((a, b) => a + b.val, 0) || 1;
+  const bEss = Math.round((m.essentials / (m.income || 1)) * 100);
+  const bSav = Math.round(((m.totalSaved + m.debt) / (m.income || 1)) * 100);
+  const bLif = Math.max(0, 100 - bEss - bSav);
+
+  return `
+    <section class="hero-strip">
+      <div>
+        <span class="kicker">${d.heroKick} · ${MONTHS[lang][st.monthIdx]}</span>
+        <h1>${d.heroH}</h1>
+        <p style="margin-top:6px;max-width:600px">${d.heroSub}</p>
+      </div>
+      <div class="hero-right">
+        <button class="btn" data-act="csv">${d.btnCsv}</button>
+        <button class="btn alt" data-act="print">${d.btnPrint}</button>
+        <button class="btn alt" data-act="reset">${d.btnReset}</button>
+      </div>
+    </section>
+
+    <div class="grid kpis">
+      <div class="kpi-card"><small>${d.kpi[0]}</small><div class="kpi-val">${fmt(m.income)}</div><span class="kpi-sub">${d.kpiSub.inc}</span></div>
+      <div class="kpi-card"><small>${d.kpi[1]}</small><div class="kpi-val">${fmt(m.essentials + m.lifestyle)}</div><span class="kpi-sub">${d.kpiSub.exp(m.spendPct)}</span></div>
+      <div class="kpi-card good"><small>${d.kpi[2]}</small><div class="kpi-val">${fmt(m.totalSaved)}</div><span class="kpi-sub">${d.kpiSub.sav(m.savingsRate)}</span></div>
+      <div class="kpi-card ocean"><small>${d.kpi[3]}</small><div class="kpi-val">${fmt(m.netWorth)}</div><span class="kpi-sub">${d.kpiSub.nw(fmt(m.totalAssets), fmt(m.totalDebt))}</span></div>
+    </div>
+
+    <div class="grid cols-2">
+      <section class="card chart-box">
+        <div>
+          <h2>${d.donutH}</h2>
+          <small>${d.donutSub}</small>
+        </div>
+        <div class="donut-layout">
+          ${buildDonutSVG(slices, fmt(m.totalOut), lang === 'ru' ? 'Всего потоков' : 'Total Allocated')}
+          <div class="legend">
+            ${slices.map(s => `
+              <div class="leg-row">
+                <span class="leg-left"><i class="dot" style="background:${s.color}"></i>${s.label}</span>
+                <strong>${fmt(s.val)} <small>(${Math.round((s.val / totS) * 100)}%)</small></strong>
+              </div>`).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="card chart-box">
+        <div class="row">
+          <div>
+            <h2>${d.trendH}</h2>
+            <small>${d.trendSub}</small>
+          </div>
+          <div style="display:flex;gap:10px;font-size:12px;font-weight:700">
+            <span><i class="dot" style="display:inline-block;background:#11644f;margin-right:4px"></i>${d.legendTrend[0]}</span>
+            <span><i class="dot" style="display:inline-block;background:#d5a755;margin-right:4px"></i>${d.legendTrend[1]}</span>
+          </div>
+        </div>
+        ${buildTrendSVG(m)}
+      </section>
+    </div>
+
+    <section class="card soft">
+      <div class="row">
+        <h3>${d.bucketsH}</h3>
+        <span class="tag">${m.savingsRate >= 25 ? (lang === 'ru' ? '✓ В целевой зоне' : '✓ Healthy Balance') : (lang === 'ru' ? 'Можно усилить подушку' : 'Room to boost cushion')}</span>
+      </div>
+      <div class="bucket-bar">
+        <span style="flex:${Math.max(5, bEss)};background:#11644f"></span>
+        <span style="flex:${Math.max(5, bSav)};background:#4a869b"></span>
+        <span style="flex:${Math.max(5, bLif)};background:#d5a755"></span>
+      </div>
+      <div class="grid cols-3" style="font-size:13px">
+        <div><i class="dot" style="display:inline-block;background:#11644f;margin-right:6px"></i><strong>${bEss}%</strong> · ${d.buckets[0]}</div>
+        <div><i class="dot" style="display:inline-block;background:#4a869b;margin-right:6px"></i><strong>${bSav}%</strong> · ${d.buckets[1]}</div>
+        <div><i class="dot" style="display:inline-block;background:#d5a755;margin-right:6px"></i><strong>${bLif}%</strong> · ${d.buckets[2]}</div>
+      </div>
+    </section>
+
+    <section class="card warm">
+      <h3 style="margin-bottom:12px">${d.quickH}</h3>
+      <form class="quick-add" id="quickTxForm">
+        <label class="field">${d.fDesc}<input class="inp" name="desc" required placeholder="${d.fDescPh}"></label>
+        <label class="field">${d.fCat}
+          <select class="inp" name="cat">
+            ${CATS.map(c => `<option value="${c.id}" ${c.id === 'dining' ? 'selected' : ''}>${c[lang]}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">${d.fType}
+          <select class="inp" name="type">
+            <option value="expense">${d.tExp}</option>
+            <option value="income">${d.tInc}</option>
+          </select>
+        </label>
+        <label class="field">${d.fAmt}<input class="inp" name="amt" type="number" min="1" step="1" required placeholder="85"></label>
+        <button class="btn" type="submit">${d.fAdd}</button>
+      </form>
+    </section>`;
+}
+
+function renderBudget(d, m) {
+  const expCats = CATS.filter(c => c.id !== 'income');
+  return `
+    <section class="hero-strip">
+      <div>
+        <h2>${d.budH}</h2>
+        <p style="margin-top:4px">${d.budSub}</p>
+      </div>
+      <span class="tag ${m.unassigned < 0 ? 'coral' : ''}">${d.unassigned(m.unassigned)}</span>
+    </section>
+
+    <div class="grid cols-wide">
+      <section class="card tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>${d.budCols[0]}</th>
+              <th>${d.budCols[1]}</th>
+              <th class="num-col">${d.budCols[2]}</th>
+              <th class="num-col">${d.budCols[3]}</th>
+              <th class="num-col">${d.budCols[4]}</th>
+              <th>${d.budCols[5]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${expCats.map(c => {
+              const pl = st.planned[c.id] || 0;
+              const ac = m.byCat[c.id] || 0;
+              const rem = pl - ac;
+              const pct = pl > 0 ? Math.min(100, Math.round((ac / pl) * 100)) : 0;
+              const over = rem < 0 && c.group !== 'savings' && c.group !== 'debt';
+              return `
+                <tr>
+                  <td><strong>${c[lang]}</strong></td>
+                  <td><span class="tag ${c.group === 'lifestyle' ? 'gold' : c.group === 'debt' ? 'coral' : c.group === 'savings' ? 'ocean' : ''}">${d.bucketShort[c.group]}</span></td>
+                  <td class="num-col"><input class="plan-inp" type="number" min="0" step="10" data-plan-cat="${c.id}" value="${pl}"></td>
+                  <td class="num-col"><strong>${fmt(ac)}</strong></td>
+                  <td class="num-col" style="color:${over ? 'var(--coral)' : 'var(--green)'};font-weight:750">${fmt(rem)}</td>
+                  <td>
+                    <div class="prog-track"><div class="prog-fill ${over ? 'over' : ''}" style="width:${pct}%"></div></div>
+                  </td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h3 style="margin-bottom:14px">${d.barChartH}</h3>
+        ${buildBudgetBarsSVG(m)}
+      </section>
+    </div>`;
+}
+
+function renderTransactions(d, m) {
+  const q = st.fltQ.trim().toLowerCase();
+  const list = st.txs.filter(x =>
+    (st.fltType === 'all' || x.type === st.fltType) &&
+    (st.fltCat === 'all' || x.cat === st.fltCat) &&
+    (!q || txDesc(x).toLowerCase().includes(q) || catName(x.cat).toLowerCase().includes(q))
+  );
+
+  return `
+    <section class="hero-strip">
+      <div>
+        <h2>${d.txH}</h2>
+        <p style="margin-top:4px">${d.txSub}</p>
+      </div>
+      <button class="btn" data-act="csv">${d.btnCsv}</button>
+    </section>
+
+    <section class="card warm">
+      <form class="quick-add" id="quickTxForm">
+        <label class="field">${d.fDesc}<input class="inp" name="desc" required placeholder="${d.fDescPh}"></label>
+        <label class="field">${d.fCat}
+          <select class="inp" name="cat">
+            ${CATS.map(c => `<option value="${c.id}">${c[lang]}</option>`).join('')}
+          </select>
+        </label>
+        <label class="field">${d.fType}
+          <select class="inp" name="type">
+            <option value="expense">${d.tExp}</option>
+            <option value="income">${d.tInc}</option>
+          </select>
+        </label>
+        <label class="field">${d.fAmt}<input class="inp" name="amt" type="number" min="1" step="1" required placeholder="120"></label>
+        <button class="btn" type="submit">${d.fAdd}</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="grid cols-3" style="margin-bottom:14px">
+        <select class="inp" id="fltTypeSel">
+          <option value="all" ${st.fltType === 'all' ? 'selected' : ''}>${d.fltAll}</option>
+          <option value="income" ${st.fltType === 'income' ? 'selected' : ''}>${d.fltInc}</option>
+          <option value="expense" ${st.fltType === 'expense' ? 'selected' : ''}>${d.fltExp}</option>
+        </select>
+        <select class="inp" id="fltCatSel">
+          <option value="all">${d.fltAllCat}</option>
+          ${CATS.map(c => `<option value="${c.id}" ${st.fltCat === c.id ? 'selected' : ''}>${c[lang]}</option>`).join('')}
+        </select>
+        <input class="inp" id="fltQInp" value="${esc(st.fltQ)}" placeholder="${d.searchPh}">
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>${d.txCols[0]}</th><th>${d.txCols[1]}</th><th>${d.txCols[2]}</th><th class="num-col">${d.txCols[3]}</th><th></th></tr></thead>
+          <tbody>
+            ${list.map(x => `
+              <tr>
+                <td><small>${esc(x.date)}</small></td>
+                <td><strong>${esc(txDesc(x))}</strong></td>
+                <td><span class="tag ${x.type === 'income' ? '' : 'ocean'}">${catName(x.cat)}</span></td>
+                <td class="num-col" style="font-weight:800;color:${x.type === 'income' ? 'var(--green)' : 'var(--ink)'}">${x.type === 'income' ? '+' : '−'}${fmt(x.amt)}</td>
+                <td class="num-col"><button class="btn sm danger" data-act="delTx:${x.id}" aria-label="Delete">×</button></td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+}
+
+function renderGoalsDebt(d, m) {
+  return `
+    <div class="grid cols-2">
+      <section class="card stack">
+        <div>
+          <h2>${d.savH}</h2>
+          <small>${d.savSub}</small>
+        </div>
+        ${st.goals.map(g => {
+          const pct = Math.min(100, Math.round((g.current / g.target) * 100));
+          return `
+            <div class="goal-card">
+              <div class="row">
+                <strong>${lang === 'ru' ? g.nameRu : g.nameEn}</strong>
+                <span class="tag">${pct}%</span>
+              </div>
+              <small>${d.goalMeta(fmt(g.current), fmt(g.target), pct)}</small>
+              <div class="prog-track"><div class="prog-fill" style="width:${pct}%;background:${g.color}"></div></div>
+              <form class="inline-add" data-goal-add="${g.id}">
+                <input class="inp" name="amt" type="number" min="10" step="10" placeholder="250" required>
+                <button class="btn sm" type="submit">${d.contribBtn}</button>
+              </form>
+            </div>`;
+        }).join('')}
+      </section>
+
+      <section class="card stack">
+        <div>
+          <h2>${d.debtH}</h2>
+          <small>${d.debtSub}</small>
+        </div>
+        ${st.debts.map(db => {
+          const paid = Math.max(0, db.original - db.remaining);
+          const pct = Math.min(100, Math.round((paid / db.original) * 100));
+          return `
+            <div class="goal-card">
+              <div class="row">
+                <strong>${lang === 'ru' ? db.nameRu : db.nameEn}</strong>
+                <span class="tag coral">${pct}% ${lang === 'ru' ? 'погашено' : 'paid off'}</span>
+              </div>
+              <small>${d.debtMeta(fmt(db.remaining), fmt(db.original), db.apr)}</small>
+              <div class="prog-track"><div class="prog-fill over" style="width:${pct}%"></div></div>
+              <form class="inline-add" data-debt-pay="${db.id}">
+                <input class="inp" name="amt" type="number" min="10" step="10" placeholder="200" required>
+                <button class="btn sm alt" type="submit">${d.payBtn}</button>
+              </form>
+            </div>`;
+        }).join('')}
+      </section>
+    </div>`;
+}
+
+function renderNetWorth(d, m) {
+  const nwSlices = [
+    { label: d.totalAssets, val: m.totalAssets, color: '#11644f' },
+    { label: d.totalLiab, val: m.totalDebt, color: '#c4604d' }
+  ];
+  return `
+    <section class="hero-strip">
+      <div>
+        <span class="kicker">${d.nwH}</span>
+        <h1>${fmt(m.netWorth)}</h1>
+        <p style="margin-top:4px">${d.nwSub}</p>
+      </div>
+      ${buildDonutSVG(nwSlices, fmt(m.netWorth), lang === 'ru' ? 'Капитал' : 'Net Worth')}
+    </section>
+
+    <div class="grid cols-2">
+      <section class="card">
+        <div class="row" style="margin-bottom:12px">
+          <h3>${d.assetsH}</h3>
+          <span class="tag">${fmt(m.totalAssets)}</span>
+        </div>
+        <div class="stack" style="gap:10px">
+          ${st.assets.map(a => `
+            <div class="row" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px">
+              <strong>${lang === 'ru' ? a.nameRu : a.nameEn}</strong>
+              <input class="plan-inp" type="number" min="0" step="100" data-asset-id="${a.id}" value="${a.val}">
+            </div>`).join('')}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row" style="margin-bottom:12px">
+          <h3>${d.liabH}</h3>
+          <span class="tag coral">${fmt(m.totalDebt)}</span>
+        </div>
+        <div class="stack" style="gap:10px">
+          ${st.debts.map(db => `
+            <div class="row" style="padding:10px 12px;border:1px solid var(--line);border-radius:12px">
+              <div><strong>${lang === 'ru' ? db.nameRu : db.nameEn}</strong><small style="display:block">${db.apr}% APR</small></div>
+              <input class="plan-inp" type="number" min="0" step="50" data-debt-bal="${db.id}" value="${db.remaining}">
+            </div>`).join('')}
+        </div>
+      </section>
+    </div>`;
+}
+
+function renderReview(d, m) {
+  const score = Math.min(98, Math.max(45, 50 + Math.min(35, m.savingsRate) + (m.unassigned >= 0 ? 12 : 0)));
+  const scoreSlices = [
+    { label: 'Score', val: score, color: '#11644f' },
+    { label: 'Rest', val: 100 - score, color: '#e4eee8' }
+  ];
+  return `
+    <section class="hero-strip">
+      <div class="score-box">
+        ${buildDonutSVG(scoreSlices, `${score}/100`, d.scoreLbl)}
+        <div style="max-width:520px">
+          <span class="kicker">${MONTHS[lang][st.monthIdx]}</span>
+          <h2>${d.revH}</h2>
+          <p style="margin-top:6px">${d.scoreNote(m.savingsRate)}</p>
+        </div>
+      </div>
+      <button class="btn alt" data-act="print">${d.btnPrint}</button>
+    </section>
+
+    <section class="card">
+      <form class="stack" id="refForm">
+        ${d.refQ.map((q, i) => `
+          <label class="field">${q}
+            <textarea class="inp" data-ref-idx="${i}">${esc(getRefVal(i))}</textarea>
+          </label>`).join('')}
+        <div class="row">
+          <button class="btn" type="submit">${d.saveRefBtn}</button>
+          ${st.refSaved ? `<span class="tag">${d.savedBadge}</span>` : ''}
+        </div>
+      </form>
+    </section>`;
+}
+
+function exportCSV() {
+  const rows = [
+    ['Date', 'Description', 'Category', 'Type', 'Amount USD'],
+    ...st.txs.map(x => [x.date, txDesc(x), catName(x.cat), x.type, x.type === 'income' ? x.amt : -x.amt])
+  ];
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'vaidile_personal_finance_dashboard.csv';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ==================== EVENTS ==================== */
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b) return;
+  const [act, arg] = b.dataset.act.split(':');
+  if (act === 'lang') { lang = arg; render(); return; }
+  if (act === 'tab') { st.tab = Number(arg); save(); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  if (act === 'csv') { exportCSV(); return; }
+  if (act === 'print') { window.print(); return; }
+  if (act === 'reset') { st = defaultState(); save(); render(); return; }
+  if (act === 'delTx') { st.txs = st.txs.filter(x => x.id !== arg); save(); render(); }
+});
+
+document.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.id === 'monthSel') { st.monthIdx = Number(el.value); save(); render(); return; }
+  if (el.id === 'fltTypeSel') { st.fltType = el.value; render(); return; }
+  if (el.id === 'fltCatSel') { st.fltCat = el.value; render(); return; }
+  if (el.hasAttribute('data-plan-cat')) {
+    st.planned[el.dataset.planCat] = Math.max(0, Number(el.value) || 0);
+    save(); render(); return;
+  }
+  if (el.hasAttribute('data-asset-id')) {
+    const a = st.assets.find(x => x.id === el.dataset.assetId);
+    if (a) { a.val = Math.max(0, Number(el.value) || 0); save(); render(); }
+    return;
+  }
+  if (el.hasAttribute('data-debt-bal')) {
+    const db = st.debts.find(x => x.id === el.dataset.debtBal);
+    if (db) { db.remaining = Math.max(0, Number(el.value) || 0); save(); render(); }
+  }
+});
+
+document.addEventListener('input', ev => {
+  const el = ev.target;
+  if (el.id === 'fltQInp') {
+    const pos = el.selectionStart || el.value.length;
+    st.fltQ = el.value;
+    render();
+    const n = $('fltQInp');
+    if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+  }
+  if (el.hasAttribute('data-ref-idx')) {
+    if (!Array.isArray(st.reflection)) st.reflection = [...st.refDefaults[lang]];
+    st.reflection[Number(el.dataset.refIdx)] = el.value;
+    st.refSaved = false;
+  }
+});
+
+document.addEventListener('submit', ev => {
+  ev.preventDefault();
+  const f = ev.target;
+  if (f.id === 'quickTxForm') {
+    const fd = new FormData(f);
+    const desc = String(fd.get('desc') || '').trim();
+    const cat = String(fd.get('cat') || 'dining');
+    const type = cat === 'income' ? 'income' : String(fd.get('type') || 'expense');
+    const amt = Math.max(1, Number(fd.get('amt') || 0));
+    if (!desc || !amt) return;
+    st.txs.unshift({ id: 'tx-' + Date.now(), date: new Date().toISOString().slice(0, 10), desc, cat: type === 'income' ? 'income' : cat, type, amt });
+    save(); render(); return;
+  }
+  if (f.hasAttribute('data-goal-add')) {
+    const g = st.goals.find(x => x.id === f.dataset.goalAdd);
+    const amt = Number(new FormData(f).get('amt') || 0);
+    if (g && amt > 0) {
+      g.current += amt;
+      if (st.assets[1]) st.assets[1].val += amt;
+      save(); render();
+    }
+    return;
+  }
+  if (f.hasAttribute('data-debt-pay')) {
+    const db = st.debts.find(x => x.id === f.dataset.debtPay);
+    const amt = Number(new FormData(f).get('amt') || 0);
+    if (db && amt > 0) {
+      db.remaining = Math.max(0, db.remaining - amt);
+      save(); render();
+    }
+    return;
+  }
+  if (f.id === 'refForm') {
+    st.refSaved = true; save(); render();
+  }
+});
+
+load();
+render();
+</script>
+</body>
+</html>
